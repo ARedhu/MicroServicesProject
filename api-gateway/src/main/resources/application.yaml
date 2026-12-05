@@ -7,6 +7,9 @@ spring:
   config:
     import:
       - "configserver:http://localhost:8888"
+logging:
+  file:
+    name: logs/api-gateway.log
 
 #  config:
 #    import: optional:file:api-gateway/.env[.properties]

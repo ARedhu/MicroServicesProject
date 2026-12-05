@@ -1,0 +1,47 @@
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.0
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node # Runs Elasticsearch as a single-node cluster.
+      - xpack.security.enabled=false # Disables authentication for our local learning environment.
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m # Limits Elasticsearch heap memory.
+    ports:
+      - "9200:9200"
+    volumes: # Persists Elasticsearch data even if the container is recreated.
+      - elasticsearch-data:/usr/share/elasticsearch/data
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.17.0
+    container_name: kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "5601:5601"
+    depends_on:
+      - elasticsearch # Starts Elasticsearch before Kibana, but doesn't guarantee Elasticsearch is ready.
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.17.0
+    container_name: logstash
+    ports:
+      - "5044:5044" # Default Beats input port. Filebeat will send logs here.
+      - "9600:9600" # Logstash monitoring API.
+    volumes:
+      - ./logstash/pipeline:/usr/share/logstash/pipeline
+    depends_on:
+      - elasticsearch
+
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:8.17.0
+    container_name: filebeat
+    user: root
+    volumes:
+      - ./filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - ../logs:/logs:ro
+    command: ["-e", "--strict.perms=false"] # -e: Sends Filebeat logs to stderr, making them visible through docker logs. --strict.perms=false: Disables strict configuration-file permission checking
+    depends_on:
+      - logstash
+
+volumes:
+  elasticsearch-data:

@@ -10,6 +10,9 @@ spring:
   profiles:
     active: default
 
+logging:
+  file:
+    name: logs/student-service.log
 
 #
 ## only when we have sync funtions.

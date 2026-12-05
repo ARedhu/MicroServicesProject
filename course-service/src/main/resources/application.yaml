@@ -7,6 +7,9 @@ spring:
   config:
     import:
       - "configserver:http://localhost:8888"
+logging:
+  file:
+    name: logs/course-service.log
 
 #  datasource:
 #    url: jdbc:postgresql://localhost:5432/CourseServiceDB

@@ -1,0 +1,10 @@
+filebeat.inputs:
+  - type: filestream # Reads log files.
+    id: springboot-logs
+    enabled: true # Enables this input.
+    paths:
+#      - /logs/**/*.log # Specifies where Filebeat should look for log files.
+      - /logs/*.log
+
+output.logstash:
+  hosts: ["logstash:5044"]
