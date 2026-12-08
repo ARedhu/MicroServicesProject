@@ -10,9 +10,16 @@ spring:
   profiles:
     active: default
 
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer # 	Converts the message key into bytes. As we are sending out data to the internet so we are specifying how to convert it to bytes. So, we mentioned string here, so our data would be of type string.
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
 logging:
   file:
     name: logs/student-service.log
+
 
 #
 ## only when we have sync funtions.

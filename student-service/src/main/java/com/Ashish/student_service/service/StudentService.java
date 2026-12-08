@@ -5,6 +5,7 @@ import com.Ashish.student_service.dto.CourseDto;
 import com.Ashish.student_service.dto.StudentDto;
 import com.Ashish.student_service.dto.StudentReqDto;
 import com.Ashish.student_service.entity.StudentEntity;
+import com.Ashish.student_service.kafka.KafkaProducer;
 import com.Ashish.student_service.repository.StudentRepository;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
@@ -27,12 +28,14 @@ public class StudentService {
     private final ModelMapper modelMapper;
     private final RestClient restClient;
     private final CourseClient courseClient;
+    private final KafkaProducer kafkaProducer;
 
-    public StudentService(StudentRepository studentRepository, ModelMapper modelMapper, @Qualifier("loadBalancedRestClientBuilder") RestClient.Builder restClientBuilder, CourseClient courseClient) {
+    public StudentService(StudentRepository studentRepository, ModelMapper modelMapper, @Qualifier("loadBalancedRestClientBuilder") RestClient.Builder restClientBuilder, CourseClient courseClient, KafkaProducer kafkaProducer) {
         this.studentRepository = studentRepository;
         this.modelMapper = modelMapper;
         this.restClient = restClientBuilder.build();
         this.courseClient = courseClient;
+        this.kafkaProducer = kafkaProducer;
     }
 
     public StudentDto createANewStudent(StudentReqDto studentReqDto) {
@@ -45,6 +48,8 @@ public class StudentService {
         // 1. Map Request DTO -> Entity before saving
         StudentEntity newStudent = modelMapper.map(studentReqDto, StudentEntity.class);
         StudentEntity savedStudent = studentRepository.save(newStudent);
+
+        kafkaProducer.publishEvent(savedStudent.getId().toString(), "Student "+savedStudent.getId() +" is created.");
 
         // 2. Map saved Entity -> Response DTO
         return modelMapper.map(savedStudent, StudentDto.class);
