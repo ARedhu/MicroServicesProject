@@ -1,0 +1,15 @@
+{
+  "type": "record",
+  "name": "StudentEnrolledEvent",
+  "namespace": "com.Ashish.events",
+  "fields": [
+    {
+      "name": "studentId",
+      "type": "long"
+    },
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ]
+}

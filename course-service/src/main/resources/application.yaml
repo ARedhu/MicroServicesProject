@@ -7,13 +7,21 @@ spring:
   config:
     import:
       - "configserver:http://localhost:8888"
+
   kafka:
     bootstrap-servers: localhost:9092
     consumer:
       group-id: course-service-group
+      enable-auto-commit: false
       auto-offset-reset: earliest
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      key-deserializer: org.apache.kafka.common.serialization.LongDeserializer
+      value-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
+      properties:
+        schema.registry.url: http://localhost:8085
+        specific.avro.reader: true
+    listener:
+      ack-mode: manual_immediate # enables manual acknowledgment and commits the offset
+
 
 logging:
   file:

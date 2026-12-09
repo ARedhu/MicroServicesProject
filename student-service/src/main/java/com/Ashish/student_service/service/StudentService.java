@@ -49,7 +49,7 @@ public class StudentService {
         StudentEntity newStudent = modelMapper.map(studentReqDto, StudentEntity.class);
         StudentEntity savedStudent = studentRepository.save(newStudent);
 
-        kafkaProducer.publishEvent(savedStudent.getId().toString(), "Student "+savedStudent.getId() +" is created.");
+        kafkaProducer.publishEvent(savedStudent.getId(), savedStudent.getName());
 
         // 2. Map saved Entity -> Response DTO
         return modelMapper.map(savedStudent, StudentDto.class);

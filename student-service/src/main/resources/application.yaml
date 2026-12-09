@@ -13,8 +13,10 @@ spring:
   kafka:
     bootstrap-servers: localhost:9092
     producer:
-      key-serializer: org.apache.kafka.common.serialization.StringSerializer # 	Converts the message key into bytes. As we are sending out data to the internet so we are specifying how to convert it to bytes. So, we mentioned string here, so our data would be of type string.
-      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      key-serializer: org.apache.kafka.common.serialization.LongSerializer
+      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
+      properties:
+        schema.registry.url: http://localhost:8085
 
 logging:
   file:

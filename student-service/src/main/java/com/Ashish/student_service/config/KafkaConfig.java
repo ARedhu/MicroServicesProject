@@ -16,4 +16,12 @@ public class KafkaConfig {
                 .replicas(1)
                 .build();
     }
+
+    @Bean
+    public NewTopic studentEnrolledAvroTopic() {
+        return TopicBuilder.name("student-enrolled-avro")
+                .partitions(3)
+                .replicas(1)
+                .build();
+    }
 }
